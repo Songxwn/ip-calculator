@@ -9,10 +9,10 @@
   const I18N = {
     zh: {
       brand: 'IP妙妙工具箱', brandSub: '本机 IP · 网络诊断 · 子网计算',
-      seoTitleHome: 'IP妙妙工具箱 · 本机 IP 查询 · 分流检测 · DNS 出口 · IP 计算器',
-      homeMetaDesc: 'IP妙妙工具箱提供本机 IPv4/IPv6 地址与归属查询、国内外出口与分流检测、CDN 命中节点、DNS 泄露、WebRTC、住宅 IP 可信度、网络测速与 IPv4/IPv6 子网计算器。纯静态、零后端，计算在本地完成。',
+      seoTitleHome: 'IP妙妙工具箱 · 本机 IP 查询 · 分流检测 · NAT 类型 · DNS 出口 · IP 计算器',
+      homeMetaDesc: 'IP妙妙工具箱提供本机 IPv4/IPv6 地址与归属查询、国内外出口与分流检测、CDN 命中节点、DNS 泄露、WebRTC 与 NAT 类型检测、住宅 IP 可信度、网络测速与 IPv4/IPv6 子网计算器。纯静态、零后端，计算在本地完成。',
       nav_home: '本机 IP', nav_split: '分流检测', nav_cdn: 'CDN 节点', nav_dns: 'DNS 出口',
-      nav_webrtc: 'WebRTC', nav_query: 'IP 查询', nav_calc: 'IP 计算器',
+      nav_webrtc: 'WebRTC', nav_nat: 'NAT 类型', nav_query: 'IP 查询', nav_calc: 'IP 计算器',
       switchLang: '切换语言', switchTheme: '切换主题',
       themeAuto: '自动', themeLight: '浅色', themeDark: '深色',
       copied: '已复制', linkCopied: '分享链接已复制', na: '不适用',
@@ -36,10 +36,10 @@
     },
     en: {
       brand: 'IP Miaomiao Toolbox', brandSub: 'My IP · Network diagnostics · Subnetting',
-      seoTitleHome: 'IP Miaomiao Toolbox · My IP · Split Tunnel · DNS Egress · IP Calculator',
-      homeMetaDesc: 'IP Miaomiao Toolbox: my IPv4/IPv6 address and location, multi-source egress and split-tunnel checks, CDN edge nodes, DNS leak, WebRTC, residential IP trust, speed tests and an IPv4/IPv6 subnet calculator. Fully static with no backend; math runs locally.',
+      seoTitleHome: 'IP Miaomiao Toolbox · My IP · Split Tunnel · NAT Type · DNS Egress · IP Calculator',
+      homeMetaDesc: 'IP Miaomiao Toolbox: my IPv4/IPv6 address and location, multi-source egress and split-tunnel checks, CDN edge nodes, DNS leak, WebRTC and NAT type, residential IP trust, speed tests and an IPv4/IPv6 subnet calculator. Fully static with no backend; math runs locally.',
       nav_home: 'My IP', nav_split: 'Split Tunnel', nav_cdn: 'CDN Nodes', nav_dns: 'DNS Egress',
-      nav_webrtc: 'WebRTC', nav_query: 'IP Lookup', nav_calc: 'IP Calculator',
+      nav_webrtc: 'WebRTC', nav_nat: 'NAT Type', nav_query: 'IP Lookup', nav_calc: 'IP Calculator',
       switchLang: 'Switch language', switchTheme: 'Switch theme',
       themeAuto: 'Auto', themeLight: 'Light', themeDark: 'Dark',
       copied: 'Copied', linkCopied: 'Share link copied', na: 'N/A',
@@ -256,7 +256,7 @@
     setMeta();
   }
 
-  const PAGE_DESC = { home: 'homeDesc', split: 'splitDesc', cdn: 'cdnDesc', dns: 'dnsDesc', webrtc: 'rtcDesc', query: 'queryDesc', risk: 'riskDesc', speed: 'speedDesc', calc: 'calcDesc' };
+  const PAGE_DESC = { home: 'homeDesc', split: 'splitDesc', cdn: 'cdnDesc', dns: 'dnsDesc', webrtc: 'rtcDesc', nat: 'natDesc', query: 'queryDesc', risk: 'riskDesc', speed: 'speedDesc', calc: 'calcDesc' };
   const META_DESC = '纯静态 IP 工具箱：本机 IPv4/IPv6 查询、国内外出口与分流检测、CDN 节点、DNS 泄露、WebRTC、住宅 IP 可信度、网络测速与 IPv4/IPv6 子网计算器。A static IP toolbox for my IP, split tunnel, DNS leak, residential IP, speed test and subnet calculation.';
   function setMeta() {
     const key = PAGE_DESC[current];

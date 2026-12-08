@@ -510,3 +510,26 @@ a.chip { text-decoration: none; }
 .faq-card summary::before { content: '+'; color: var(--accent); font-weight: 700; width: 14px; }
 .faq-card details[open] summary::before { content: '\2212'; }
 .faq-card details p { margin: 8px 0 0 22px; max-width: 80ch; }
+
+/* NAT type test */
+.nat-hero { display: flex; flex-direction: column; gap: 10px; margin-bottom: 14px; }
+.nat-badge {
+  align-self: flex-start; padding: 3px 10px; border-radius: 999px; border: 1px solid transparent;
+  background: var(--accent-soft); color: var(--accent); font: 600 12px/1.6 var(--mono); letter-spacing: .4px;
+}
+.nat-badge.good { background: rgba(16, 185, 129, .12); color: var(--ok); border-color: rgba(16, 185, 129, .3); }
+.nat-badge.warn { background: rgba(245, 158, 11, .12); color: var(--host); border-color: rgba(245, 158, 11, .32); }
+.nat-badge.bad { background: rgba(239, 68, 68, .1); color: var(--err); border-color: rgba(239, 68, 68, .3); }
+.nat-hero h2 { margin: 0; font-size: 22px; letter-spacing: .2px; }
+.nat-hero p { margin: 0; font-size: 14px; max-width: 82ch; line-height: 1.7; }
+.nat-meta { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; margin-top: 4px; }
+.nat-meta > div { padding: 10px 12px; border: 1px solid var(--border); border-radius: 12px; background: var(--card-solid); }
+.nat-meta span { display: block; color: var(--muted); font-size: 12px; }
+.nat-meta b { display: block; margin-top: 3px; font: 500 14px var(--mono); word-break: break-all; }
+.nat-meta b .tag { font-family: inherit; }
+.nat-hero .nat-geo { margin: 0; font-size: 13px; }
+
+@media (max-width: 640px) {
+  .nat-meta { grid-template-columns: 1fr 1fr; }
+  .nat-hero h2 { font-size: 19px; }
+}

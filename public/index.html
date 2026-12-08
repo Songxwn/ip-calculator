@@ -3,17 +3,17 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>IP妙妙工具箱 · 本机 IP 查询 · 分流检测 · DNS 出口 · IP 计算器</title>
-<meta name="description" content="纯静态 IP 工具箱：本机 IPv4/IPv6 查询、国内外出口与分流检测、CDN 节点、DNS 泄露、WebRTC、住宅 IP 可信度、网络测速与 IPv4/IPv6 子网计算器。A static IP toolbox for my IP, split tunnel, DNS leak, residential IP, speed test and subnet calculation.">
-<meta name="keywords" content="IP查询,本机IP,我的IP,IP地址查询,IPv6查询,IP归属地,ASN,分流检测,DNS泄露,WebRTC检测,住宅IP,IP测速,网络测速,CDN节点,子网计算器,IP计算器">
+<title>IP妙妙工具箱 · 本机 IP 查询 · 分流检测 · NAT 类型 · DNS 出口 · IP 计算器</title>
+<meta name="description" content="纯静态 IP 工具箱：本机 IPv4/IPv6 查询、国内外出口与分流检测、CDN 节点、DNS 泄露、WebRTC、NAT 类型检测、住宅 IP 可信度、网络测速与 IPv4/IPv6 子网计算器。A static IP toolbox for my IP, split tunnel, DNS leak, WebRTC, NAT type, residential IP, speed test and subnet calculation.">
+<meta name="keywords" content="IP查询,本机IP,我的IP,IP地址查询,IPv6查询,IP归属地,ASN,分流检测,DNS泄露,WebRTC检测,NAT类型,NAT检测,对称NAT,锥形NAT,UDP映射,住宅IP,IP测速,网络测速,CDN节点,子网计算器,IP计算器">
 <meta name="author" content="songxwn.com">
 <meta name="robots" content="index,follow,max-image-preview:large">
 <link rel="canonical" href="https://ip.songxwn.com/">
 <link rel="sitemap" type="application/xml" title="Sitemap" href="sitemap.xml">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="IP妙妙工具箱">
-<meta property="og:title" content="IP妙妙工具箱 · 本机 IP 查询 · 分流检测 · DNS 出口 · IP 计算器">
-<meta property="og:description" content="纯静态 IP 工具箱：本机 IPv4/IPv6 查询、国内外出口与分流检测、CDN 节点、DNS 泄露、WebRTC、住宅 IP 可信度、网络测速与 IPv4/IPv6 子网计算器。">
+<meta property="og:title" content="IP妙妙工具箱 · 本机 IP 查询 · 分流检测 · NAT 类型 · DNS 出口 · IP 计算器">
+<meta property="og:description" content="纯静态 IP 工具箱：本机 IPv4/IPv6 查询、国内外出口与分流检测、CDN 节点、DNS 泄露、WebRTC、NAT 类型检测、住宅 IP 可信度、网络测速与 IPv4/IPv6 子网计算器。">
 <meta property="og:url" content="https://ip.songxwn.com/">
 <meta property="og:image" content="https://ip.songxwn.com/og.jpg">
 <meta property="og:image:type" content="image/jpeg">
@@ -23,15 +23,15 @@
 <meta property="og:locale" content="zh_CN">
 <meta property="og:locale:alternate" content="en_US">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="IP妙妙工具箱 · 本机 IP 查询 · 分流检测 · DNS 出口 · IP 计算器">
-<meta name="twitter:description" content="纯静态 IP 工具箱：本机 IPv4/IPv6 查询、分流检测、DNS 出口、住宅 IP 可信度、测速与子网计算器。">
+<meta name="twitter:title" content="IP妙妙工具箱 · 本机 IP 查询 · 分流检测 · NAT 类型 · DNS 出口 · IP 计算器">
+<meta name="twitter:description" content="纯静态 IP 工具箱：本机 IPv4/IPv6 查询、分流检测、WebRTC、NAT 类型、DNS 出口、住宅 IP 可信度、测速与子网计算器。">
 <meta name="twitter:image" content="https://ip.songxwn.com/og.jpg">
 <meta name="twitter:image:alt" content="IP妙妙工具箱 · IP Miaomiao Toolbox">
 <meta name="theme-color" content="#f5f6fb" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0b0d14" media="(prefers-color-scheme: dark)">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="stylesheet" href="style.css?v=20261119">
+<link rel="stylesheet" href="style.css?v=20261208f">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -58,7 +58,7 @@
       "name": "IP妙妙工具箱",
       "alternateName": "IP Miaomiao Toolbox",
       "url": "https://ip.songxwn.com/",
-      "description": "本机 IP 查询、分流检测、CDN 节点、DNS 出口、WebRTC 检测、多源 IP 归属查询、住宅 IP 可信度检测、网络测速与 IPv4/IPv6 子网计算器。",
+      "description": "本机 IP 查询、分流检测、CDN 节点、DNS 出口、WebRTC 检测、NAT 类型检测、多源 IP 归属查询、住宅 IP 可信度检测、网络测速与 IPv4/IPv6 子网计算器。",
       "applicationCategory": "UtilitiesApplication",
       "operatingSystem": "Any",
       "browserRequirements": "Requires JavaScript",
@@ -71,6 +71,7 @@
         "CDN 边缘节点与延迟",
         "DNS 出口与 DNS 泄露检测",
         "WebRTC UDP 出口检测",
+        "STUN 多服务器 NAT 类型检测",
         "多数据库 IP 归属与 ASN 查询",
         "住宅 IP 可信度与黑名单检测",
         "国内高校与国外节点网络测速",
@@ -151,6 +152,7 @@
     <a class="nav-link" href="#/cdn" data-route="cdn" data-i18n="nav_cdn">CDN 节点</a>
     <a class="nav-link" href="#/dns" data-route="dns" data-i18n="nav_dns">DNS 出口</a>
     <a class="nav-link" href="#/webrtc" data-route="webrtc" data-i18n="nav_webrtc">WebRTC</a>
+    <a class="nav-link" href="#/nat" data-route="nat" data-i18n="nav_nat">NAT 类型</a>
     <a class="nav-link" href="#/query" data-route="query" data-i18n="nav_query">IP 查询</a>
     <a class="nav-link" href="#/risk" data-route="risk" data-i18n="nav_risk">住宅 IP</a>
     <a class="nav-link" href="#/speed" data-route="speed" data-i18n="nav_speed">测速</a>
@@ -285,6 +287,36 @@
       <div class="section-title" data-i18n="rtcLocal">本地候选地址</div>
       <div class="chips" id="rtcLocal"></div>
       <p class="note" data-i18n="rtcLocalNote"></p>
+    </div>
+  </section>
+
+  <!-- ============ NAT type ============ -->
+  <section class="page" id="page-nat">
+    <div class="page-head">
+      <div><h1 data-i18n="natTitle">NAT 类型检测</h1><p class="muted" data-i18n="natDesc"></p></div>
+      <button class="btn secondary" id="natRefresh" type="button" data-i18n="refresh">重新检测</button>
+    </div>
+    <div class="card nat-hero">
+      <span class="nat-badge" id="natBadge">检测中…</span>
+      <h2 id="natType">检测中…</h2>
+      <p class="muted" id="natDescText"></p>
+      <div class="nat-meta">
+        <div><span data-i18n="natMapped">映射出口</span><b id="natMapped">—</b></div>
+        <div><span data-i18n="natMappedPort">映射端口</span><b id="natPorts">—</b></div>
+        <div><span data-i18n="natMapping">映射行为</span><b id="natMap">—</b></div>
+        <div><span data-i18n="natLocalPort">本地端口</span><b id="natLocal">—</b></div>
+        <div><span data-i18n="natWeb">网页出口</span><b id="natWeb">—</b></div>
+      </div>
+      <p class="nat-geo" id="natGeo" hidden></p>
+      <p class="note" id="natDiff" hidden></p>
+    </div>
+    <div class="card block">
+      <h3 data-i18n="natServers">STUN 探测明细</h3>
+      <div class="table-wrap plain"><table>
+        <thead><tr><th data-i18n="colStun">STUN</th><th data-i18n="natMapped">映射出口</th><th data-i18n="colLatency">延迟</th></tr></thead>
+        <tbody id="natList"></tbody>
+      </table></div>
+      <p class="note" data-i18n="natPrinciple"></p>
     </div>
   </section>
 
@@ -452,17 +484,18 @@
 </footer>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
-<script src="js/core.js?v=20261119" defer></script>
-<script src="js/net.js?v=20261119" defer></script>
-<script src="js/home.js?v=20261119" defer></script>
-<script src="js/split.js?v=20261119" defer></script>
-<script src="js/cdn.js?v=20261119" defer></script>
-<script src="js/dns.js?v=20261119" defer></script>
-<script src="js/webrtc.js?v=20261119" defer></script>
-<script src="js/query.js?v=20261119" defer></script>
-<script src="js/risk.js?v=20261119" defer></script>
-<script src="js/speed.js?v=20261119" defer></script>
-<script src="js/calc.js?v=20261119" defer></script>
-<script src="js/qr.js?v=20261119" defer></script>
+<script src="js/core.js?v=20261208f" defer></script>
+<script src="js/net.js?v=20261208f" defer></script>
+<script src="js/home.js?v=20261208f" defer></script>
+<script src="js/split.js?v=20261208f" defer></script>
+<script src="js/cdn.js?v=20261208f" defer></script>
+<script src="js/dns.js?v=20261208f" defer></script>
+<script src="js/webrtc.js?v=20261208f" defer></script>
+<script src="js/nat.js?v=20261208f" defer></script>
+<script src="js/query.js?v=20261208f" defer></script>
+<script src="js/risk.js?v=20261208f" defer></script>
+<script src="js/speed.js?v=20261208f" defer></script>
+<script src="js/calc.js?v=20261208f" defer></script>
+<script src="js/qr.js?v=20261208f" defer></script>
 </body>
 </html>
