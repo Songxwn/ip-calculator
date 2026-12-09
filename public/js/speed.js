@@ -12,7 +12,7 @@
       spPing: '延迟', spJitter: '抖动', spDown: '下载', spUp: '上传', spThreads: '线程', spDur: '时长',
       spIdle: '选择一个节点后点击「开始测速」', spPhasePing: '正在测延迟…', spPhaseDown: '正在测下载…', spPhaseUp: '正在测上传…', spDone: '测速完成',
       spNoUp: '该节点不支持上传测试', spExact: '精确', spEst: '估算', spExactTip: '节点允许跨域读取，逐字节实时统计',
-      spEstTip: '镜像站不允许跨域读取，下载按固定大小文件的完整耗时估算，上传按固定大小数据块的发送耗时估算',
+      spEstTip: '镜像站不允许跨域读取，下载按固定大小文件的完整耗时估算，上传按请求完成耗时估算',
       spBadResp: '节点拒绝了请求（可能被防盗链或限流）', spHist: '测速记录', spClear: '清除',
       colNode: '节点', colTime: '时间', spNote: '国内高校节点为各校开源镜像站，部分学校会对校外流量限速；国外节点来自 LibreSpeed 公共服务器列表与 Cloudflare。上传测试仅对提供上传接口的节点开放，结果受代理、浏览器与设备性能影响，仅供参考。'
     },
@@ -23,7 +23,7 @@
       spPing: 'Latency', spJitter: 'Jitter', spDown: 'Download', spUp: 'Upload', spThreads: 'Threads', spDur: 'Duration',
       spIdle: 'Choose a server, then press Start', spPhasePing: 'Measuring latency…', spPhaseDown: 'Testing download…', spPhaseUp: 'Testing upload…', spDone: 'Done',
       spNoUp: 'This server does not support upload tests', spExact: 'Exact', spEst: 'Estimate', spExactTip: 'Server allows cross-origin reads, so bytes are counted live',
-      spEstTip: 'Mirror does not allow cross-origin reads; download is estimated from the time to fully fetch fixed-size files, upload from the time to send fixed-size chunks',
+      spEstTip: 'Mirror does not allow cross-origin reads; download is estimated from the time to fully fetch fixed-size files, upload from the time to complete each request',
       spBadResp: 'The server rejected the request (hotlink protection or rate limit)', spHist: 'History', spClear: 'Clear',
       colNode: 'Server', colTime: 'Time', spNote: 'China nodes are university open-source mirrors, and some throttle off-campus traffic. Servers abroad come from the LibreSpeed public list and Cloudflare. Upload tests run only where the node offers an upload endpoint; results depend on proxies, browser and device, so treat them as a guide.'
     }
@@ -41,16 +41,15 @@
     // fixed-size files, but sends no CORS headers, so transfer time is sampled instead.
     { id: 'nju', group: 'cn', kind: 'mirror', host: 'fs.nju.edu.cn', name: ['南京大学', 'Nanjing Univ.'], loc: ['南京', 'Nanjing'], cc: 'CN',
       ping: 'https://fs.nju.edu.cn/speed/empty.php',
-      up: 'https://fs.nju.edu.cn/speed/empty.php', upChunk: 16,
+      up: 'https://fs.nju.edu.cn/speed/empty.php',
       files: { small: { url: 'https://fs.nju.edu.cn/speed/garbage.php?ckSize=2', size: 2097152 },
                big: { url: 'https://fs.nju.edu.cn/speed/garbage.php?ckSize=10', size: 10485760 } } },
     // USTC's mirror has no CORS, but its speed-test backend accepts opaque POSTs,
-    // so upload throughput can be sampled from fixed-size chunks.
-    Object.assign(m('ustc', 'mirrors.ustc.edu.cn', '中国科学技术大学', 'USTC', '合肥', 'Hefei'), { up: 'https://test.ustc.edu.cn/backend/empty.php', upChunk: 16 }),
+    // so upload throughput can be sampled from completed fixed-size chunks.
+    Object.assign(m('ustc', 'mirrors.ustc.edu.cn', '中国科学技术大学', 'USTC', '合肥', 'Hefei'), { up: 'https://test.ustc.edu.cn/backend/empty.php' }),
     m('hust', 'mirrors.hust.edu.cn', '华中科技大学', 'HUST', '武汉', 'Wuhan'),
     m('xjtu', 'mirrors.xjtu.edu.cn', '西安交通大学', "Xi'an Jiaotong Univ.", '西安', "Xi'an"),
     m('hit', 'mirrors.hit.edu.cn', '哈尔滨工业大学', 'Harbin Inst. of Tech.', '哈尔滨', 'Harbin'),
-    m('shtech', 'mirrors.shanghaitech.edu.cn', '上海科技大学', 'ShanghaiTech', '上海', 'Shanghai'),
     m('sjtu', 'ftp.sjtu.edu.cn', '上海交通大学', 'SJTU', '上海', 'Shanghai'),
     m('qlu', 'mirrors.qlu.edu.cn', '齐鲁工业大学', 'Qilu Univ. of Tech.', '济南', 'Jinan'),
     m('iscas', 'mirror.iscas.ac.cn', '中科院软件所', 'ISCAS', '北京', 'Beijing'),
@@ -161,8 +160,11 @@
     const first = await fetchOpaque(s, files.small, signal);
     let est = mbps(files.small.size, first);
     onRate(est, 0.1);
-    const file = est > 40 ? files.big : files.small;
-    let bytes = 0, last = 0;
+    // Pick the file whose fetch time lands near 1-3 s, so slow links still complete
+    // requests inside the window and fast links are not measured from one short fetch.
+    const bigMs = files.big.size / (files.small.size / first);
+    const file = est > 40 && bigMs < 3000 ? files.big : files.small;
+    let bytes = 0, last = performance.now();
     const t0 = performance.now(), end = t0 + dur;
     const worker = async () => {
       while (!signal.aborted && performance.now() < end) {
@@ -176,71 +178,55 @@
     return mbps(bytes, last - t0);
   }
 
-  // Upload to an endpoint that does not send CORS headers (opaque response).
-  // fetch has no upload progress, so throughput is sampled per completed fixed-size chunk.
-  async function uploadOpaque(s, threads, dur, signal, onRate) {
-    const CH = (s.upChunk || 8) * 1024 * 1024;
-    const blob = new Blob([new Uint8Array(CH)]);
-    let bytes = 0, base = null;
-    const t0 = performance.now(), warm = Math.min(1500, dur * 0.2), end = t0 + dur;
+  /* Upload: bytes are credited only when a request actually completes.
+     Cross-origin upload progress events report the whole body as "loaded" almost
+     immediately (the browser buffers it before the socket drains), so counting
+     in-flight bytes wildly overstates the rate on slow links. Timing each finished
+     request is the only reliable measure, which means chunk size must adapt to the
+     link so that requests still complete inside the test window. */
+  const UP_MIN = 64 * 1024, UP_MAX = 8 * 1024 * 1024;
+  const chunkFor = (bytes, ms) => {
+    const perMs = bytes / Math.max(1, ms);          // measured bytes per ms
+    const want = perMs * 1400;                      // aim for ~1.4 s per request
+    return Math.max(UP_MIN, Math.min(UP_MAX, Math.round(want)));
+  };
+
+  async function uploadSized(s, threads, dur, signal, onRate, mode, url) {
+    let bytes = 0, size = UP_MIN;
+    const t0 = performance.now(), warm = Math.min(1500, dur * 0.2);
+    const win = t0 + warm, end = t0 + dur;      // only requests started inside [win, end) are counted
     const ctl = new AbortController();
     const stop = () => ctl.abort();
     signal.addEventListener('abort', stop);
     const tick = setInterval(() => {
       const now = performance.now();
-      if (!base && now - t0 >= warm) base = { b: bytes, t: now };
-      onRate(base ? mbps(bytes - base.b, now - base.t) : mbps(bytes, now - t0), Math.min(1, (now - t0) / dur));
+      onRate(mbps(bytes, Math.max(1, now - win)), Math.min(1, (now - t0) / dur));
     }, 250);
     const worker = async () => {
       while (!ctl.signal.aborted && performance.now() < end) {
         const ts = performance.now();
-        await fetch(s.up + (s.up.indexOf('?') >= 0 ? '&' : '?') + bust(), {
-          method: 'POST', mode: 'no-cors', cache: 'no-store', credentials: 'omit', body: blob, signal: ctl.signal
-        });
-        if (!bytes && performance.now() - ts < 50) throw new Error(t('spBadResp'));
-        bytes += CH;
+        const r = await fetch(url(), { method: 'POST', mode, cache: 'no-store', credentials: 'omit', body: new Blob([new Uint8Array(size)]), signal: ctl.signal });
+        if (mode !== 'no-cors' && !r.ok) throw new Error('HTTP ' + r.status);
+        await r.arrayBuffer().catch(() => { });
+        const ms = performance.now() - ts;
+        if (ms < 20 && !bytes) throw new Error(t('spBadResp'));
+        if (ts >= win) bytes += size;            // credit only fully in-window requests
+        size = chunkFor(size, ms);               // adapt so slow links still finish requests
       }
     };
     const res = await Promise.allSettled(Array.from({ length: threads }, worker));
     clearInterval(tick); signal.removeEventListener('abort', stop);
     const now = performance.now();
-    if (!bytes) { const e = res.find((x) => x.status === 'rejected'); throw e && e.reason ? e.reason : new Error('upload failed'); }
-    return base && now - base.t > 300 ? mbps(bytes - base.b, now - base.t) : mbps(bytes, now - t0);
+    const bad = res.find((x) => x.status === 'rejected');
+    if (!bytes) throw bad && bad.reason ? bad.reason : new Error('upload failed');
+    if (bad && bytes < UP_MIN * 2) throw bad.reason;
+    return mbps(bytes, Math.max(1, now - win));
   }
 
-  async function upload(s, threads, dur, signal, onRate) {
-    let done = 0, base = null;
-    const t0 = performance.now(), warm = Math.min(1500, dur * 0.2), end = t0 + dur;
-    const live = new Set();
-    const blob = new Blob([new Uint8Array(8 * 1024 * 1024)]);
-    const total = () => { let n = done; live.forEach((x) => { n += x.loaded; }); return n; };
-    const killAll = () => live.forEach((x) => x.xhr.abort());
-    signal.addEventListener('abort', killAll);
-    const tick = setInterval(() => {
-      const now = performance.now(), b = total();
-      if (!base && now - t0 >= warm) base = { b, t: now };
-      onRate(base ? mbps(b - base.b, now - base.t) : mbps(b, now - t0), (now - t0) / dur);
-      if (now >= end) killAll();
-    }, 200);
-    const once = () => new Promise((resolve, reject) => {
-      const xhr = new XMLHttpRequest();
-      const slot = { xhr, loaded: 0 };
-      live.add(slot);
-      const fin = (ok) => { live.delete(slot); if (ok) done += blob.size; else done += slot.loaded; };
-      xhr.upload.onprogress = (e) => { slot.loaded = e.loaded; };
-      xhr.onload = () => { fin(xhr.status < 400); xhr.status < 400 ? resolve() : reject(new Error('HTTP ' + xhr.status)); };
-      xhr.onerror = () => { fin(false); reject(new Error('Failed to fetch')); };
-      xhr.onabort = () => { fin(false); resolve(); };
-      xhr.open('POST', upUrl(s));
-      xhr.send(blob);
-    });
-    const worker = async () => { while (!signal.aborted && performance.now() < end) await once(); };
-    const res = await Promise.allSettled(Array.from({ length: threads }, worker));
-    clearInterval(tick); signal.removeEventListener('abort', killAll);
-    const now = performance.now(), b = total();
-    if (!b) { const e = res.find((x) => x.status === 'rejected'); throw e ? e.reason : new Error('upload failed'); }
-    return base && now - base.t > 300 ? mbps(b - base.b, now - base.t) : mbps(b, now - t0);
-  }
+  const uploadOpaque = (s, threads, dur, signal, onRate) =>
+    uploadSized(s, threads, dur, signal, onRate, 'no-cors', () => s.up + (s.up.indexOf('?') >= 0 ? '&' : '?') + bust());
+  const upload = (s, threads, dur, signal, onRate) =>
+    uploadSized(s, threads, dur, signal, onRate, 'cors', () => upUrl(s));
 
   /* ---------------- UI ---------------- */
   let el, ctl = null;
