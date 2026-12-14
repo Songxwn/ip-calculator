@@ -8,6 +8,7 @@
 | --- | --- | --- |
 | 本机 IP | `#/` | IPv4 / IPv6 地址、归属地、ASN；国内（网易、太平洋、测速网）与国际（Cloudflare、IPinfo、ipapi.is）多源出口对比；隐藏 IP / 国内 / 国际开关；国内外网站连通性延迟 |
 | 分流检测 | `#/split` | 通过各站点的 `/cdn-cgi/trace` 等接口获取访问 ChatGPT、Claude、X、GitLab 等网站时的实际出口 IP，自动判断是否分流 |
+| AI 访问 | `#/ai` | 检测访问 ChatGPT、OpenAI、Claude / Anthropic、Gemini、Google AI Studio、Copilot、Perplexity、Grok、Mistral 等 AI 服务时的出口 IP，并与网页出口对比；Google 无精确回显时显示 EDNS 网段并标注推断值 |
 | CDN 节点 | `#/cdn` | Cloudflare / jsDelivr（Fastly、Cloudflare、Gcore）/ unpkg 命中的边缘节点（IATA 代码 + 城市）与延迟 |
 | DNS 出口 | `#/dns` | ip-api EDNS、ipleak.net、网易 NSTool 三路检测递归 DNS 出口，提示 DNS 泄露 |
 | WebRTC | `#/webrtc` | 多个 STUN 服务器的 UDP 出口与映射端口，对比网页出口提示 WebRTC 泄露 |
@@ -33,7 +34,7 @@ public/
   style.css       主题（浅色 / 深色）与组件样式
   js/core.js      i18n、主题、路由、BigInt IP 运算
   js/net.js       fetch / JSONP 封装、各数据源字段归一化、IATA 节点名
-  js/home.js split.js cdn.js dns.js webrtc.js nat.js query.js risk.js speed.js calc.js   各页面
+  js/home.js split.js ai.js cdn.js dns.js webrtc.js nat.js query.js risk.js speed.js calc.js   各页面
   _headers        安全头与 CSP
   robots.txt      爬虫规则
   sitemap.xml     站点地图
